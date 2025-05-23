@@ -10,6 +10,7 @@ import {
     Customer,
     CustomerRequestOptions,
     FormField,
+    RequestOptions,
     ShippingInitializeOptions,
     ShippingRequestOptions,
 } from '@bigcommerce/checkout-sdk';
@@ -53,42 +54,42 @@ export interface ShippingProps {
 }
 
 export interface WithCheckoutShippingProps {
-    billingAddress?: Address;
-    cart: Cart;
-    cartHasPromotionalItems: boolean;
-    consignments: Consignment[];
-    countries: Country[];
-    countriesWithAutocomplete: string[];
-    customer: Customer;
-    customerMessage: string;
-    googleMapsApiKey: string;
-    isGuest: boolean;
-    isInitializing: boolean;
-    isLoading: boolean;
-    isShippingStepPending: boolean;
-    methodId?: string;
-    shippingAddress?: Address;
-    shouldShowMultiShipping: boolean;
-    isNewMultiShippingUIEnabled: boolean;
-    shouldShowOrderComments: boolean;
-    shouldRenderWhileLoading: boolean;
-    providerWithCustomCheckout?: string;
-    isFloatingLabelEnabled?: boolean;
-    assignItem(consignment: ConsignmentAssignmentRequestBody): Promise<CheckoutSelectors>;
-    deinitializeShippingMethod(options: ShippingRequestOptions): Promise<CheckoutSelectors>;
-    deleteConsignments(): Promise<Address | undefined>;
-    getFields(countryCode?: string): FormField[];
-    initializeShippingMethod(options: ShippingInitializeOptions): Promise<CheckoutSelectors>;
-    loadShippingAddressFields(): Promise<CheckoutSelectors>;
-    loadBillingAddressFields(): Promise<CheckoutSelectors>;
-    loadShippingOptions(): Promise<CheckoutSelectors>;
-    signOut(options?: CustomerRequestOptions): void;
-    createCustomerAddress(address: AddressRequestBody): Promise<CheckoutSelectors>;
-    unassignItem(consignment: ConsignmentAssignmentRequestBody): Promise<CheckoutSelectors>;
-    updateBillingAddress(address: Partial<Address>): Promise<CheckoutSelectors>;
-    updateCheckout(payload: CheckoutRequestBody): Promise<CheckoutSelectors>;
-    updateShippingAddress(address: Partial<Address>): Promise<CheckoutSelectors>;
-    shouldRenderStripeForm: boolean;
+  billingAddress?: Address;
+  cart: Cart;
+  cartHasPromotionalItems: boolean;
+  consignments: Consignment[];
+  countries: Country[];
+  countriesWithAutocomplete: string[];
+  customer: Customer;
+  customerMessage: string;
+  googleMapsApiKey: string;
+  isGuest: boolean;
+  isInitializing: boolean;
+  isLoading: boolean;
+  isShippingStepPending: boolean;
+  methodId?: string;
+  shippingAddress?: Address;
+  shouldShowMultiShipping: boolean;
+  isNewMultiShippingUIEnabled: boolean;
+  shouldShowOrderComments: boolean;
+  shouldRenderWhileLoading: boolean;
+  providerWithCustomCheckout?: string;
+  isFloatingLabelEnabled?: boolean;
+  assignItem(consignment: ConsignmentAssignmentRequestBody): Promise<CheckoutSelectors>;
+  deinitializeShippingMethod(options: ShippingRequestOptions): Promise<CheckoutSelectors>;
+  deleteConsignments(): Promise<Address | undefined>;
+  getFields(countryCode?: string): FormField[];
+  initializeShippingMethod(options: ShippingInitializeOptions): Promise<CheckoutSelectors>;
+  loadShippingAddressFields(options?: RequestOptions<{}>): Promise<CheckoutSelectors>;
+  loadBillingAddressFields(): Promise<CheckoutSelectors>;
+  loadShippingOptions(): Promise<CheckoutSelectors>;
+  signOut(options?: CustomerRequestOptions): void;
+  createCustomerAddress(address: AddressRequestBody): Promise<CheckoutSelectors>;
+  unassignItem(consignment: ConsignmentAssignmentRequestBody): Promise<CheckoutSelectors>;
+  updateBillingAddress(address: Partial<Address>): Promise<CheckoutSelectors>;
+  updateCheckout(payload: CheckoutRequestBody): Promise<CheckoutSelectors>;
+  updateShippingAddress(address: Partial<Address>): Promise<CheckoutSelectors>;
+  shouldRenderStripeForm: boolean;
 }
 
 interface ShippingState {
@@ -119,7 +120,11 @@ class Shipping extends Component<ShippingProps & WithCheckoutShippingProps, Ship
         } = this.props;
 
         try {
-            await Promise.all([loadShippingAddressFields(), loadShippingOptions(), loadBillingAddressFields()]);
+            await Promise.all([
+                loadShippingAddressFields({ channelId: 1705754 } as RequestOptions<{}>),
+                loadShippingOptions(),
+                loadBillingAddressFields()
+            ]);
 
             if(cartHasPromotionalItems && isMultiShippingMode && isNewMultiShippingUIEnabled) {
                 this.setState({ isMultiShippingUnavailableModalOpen: true });
